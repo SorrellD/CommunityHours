@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Residence Life — Community Hours (FULL Team)</title>
+<style>
+  :root { --orange:#fa4515; --dark:#1f2022; --mid:#3a3b3d; --light:#f5f6f8; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--light);font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial}
+  header{background:linear-gradient(90deg,var(--dark),var(--mid));color:#fff;padding:16px 20px;border-bottom:4px solid var(--orange)}
+  h1{margin:0;font-size:20px} .sub{opacity:.85;font-size:13px;margin-top:2px}
+  main{max-width:1200px;margin:0 auto;padding:18px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.08);padding:16px;margin-bottom:16px}
+  .tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .tab{padding:8px 12px;border-radius:999px;background:#e5e7eb;font-weight:700;cursor:pointer} .tab.active{background:var(--orange);color:#fff}
+  .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center} .row>*{flex:1 1 auto}
+  label{font-size:12px;color:#555;display:block;margin-bottom:6px}
+  input,select,button{padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px}
+  .btn.primary{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:700;border-radius:10px;cursor:pointer}
+  .list{margin-top:8px}
+  .rowitem{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;align-items:center;padding:10px 8px;border-bottom:1px dashed #eee}
+  .rowitem:last-child{border-bottom:0}
+  .name{font-weight:800} .email{font-size:12px;color:#4b5563} .hall{font-size:13px;color:#374151}
+  .pill{display:inline-block;padding:3px 8px;border-radius:999px;border:1px solid #e5e7eb;background:#f9fafb;font-size:12px}
+  .pill.green{background:#ecfdf5;color:#065f46;border-color:#a7f3d0} .muted{color:#6b7280;font-size:13px}
+  @media (max-width:760px){.rowitem{grid-template-columns:1.3fr 1fr 1fr} .email{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Residence Life — Community Hours</h1>
+  <div class="sub">Built 2025-09-15T20:41:26. All data is bundled into this file.</div>
+</header>
+<main>
+  <div class="card">
+    <div class="tabs">
+      <div class="tab active" data-tab="now">Who's On Now</div>
+      <div class="tab" data-tab="check">Check a Date & Time</div>
+      <div class="tab" data-tab="roster">Roster</div>
+    </div>
+
+    <!-- NOW -->
+    <section id="tab-now">
+      <div class="row">
+        <div><label>Hall</label><select id="hallNow"><option value="">All halls</option></select></div>
+        <div><label>Search</label><input id="searchNow" placeholder="name or email"></div>
+        <div style="align-self:flex-end"><button class="btn primary" id="refreshNow">Refresh</button></div>
+      </div>
+      <div id="nowSummary" class="muted" style="margin-top:8px"></div>
+      <div id="nowList" class="list"></div>
+    </section>
+
+    <!-- CHECK -->
+    <section id="tab-check" style="display:none">
+      <div class="row">
+        <div><label>Date</label><input id="datePick" type="date"></div>
+        <div><label>Time</label><input id="timePick" type="time" value="12:00"></div>
+        <div><label>Hall</label><select id="hallCheck"><option value="">All halls</option></select></div>
+        <div><label>Search</label><input id="searchCheck" placeholder="name or email"></div>
+        <div style="align-self:flex-end"><button class="btn primary" id="runCheck">Check</button></div>
+      </div>
+      <div id="checkSummary" class="muted" style="margin-top:8px"></div>
+      <div id="checkList" class="list"></div>
+    </section>
+
+    <!-- ROSTER -->
+    <section id="tab-roster" style="display:none">
+      <div id="rosterList" class="list"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+// ---------- Data ----------
+let DATA = [{"first": "Tyrese", "last": "Sherman", "hall": "Evans-Kimmell Hall", "email": "TJSherman01@indianatech.net", "schedule": {"Monday": [], "Tuesday": [["8:00 PM", "10:00 PM"]], "Wednesday": [], "Thursday": [["8:00 PM", "10:00 PM"]], "Friday": [], "Saturday": [["2:00 PM", "4:00 PM"]], "Sunday": [["6:00 PM", "8:00 PM"]]}}, {"first": "Kendal", "last": "Smith", "hall": "Evans-Kimmell Hall", "email": "KMSmith02@indianatech.net", "schedule": {"Monday": [], "Tuesday": [["8:00 PM", "10:00 PM"]], "Wednesday": [["11:00 AM", "2:00 PM"]], "Thursday": [["9:00 AM", "10:00 AM"]], "Friday": [], "Saturday": [], "Sunday": [["12:00 PM", "2:00 PM"]]}}, {"first": "Darian", "last": "Long", "hall": "Oropeza Hall", "email": "DXLong01@indianatech.net", "schedule": {"Monday": [], "Tuesday": [["12:00 PM", "2:00 PM"]], "Wednesday": [["3:00 PM", "6:00 PM"]], "Thursday": [["10:00 AM", "12:00 PM"]], "Friday": [["12:00 PM", "2:00 PM"]], "Saturday": [], "Sunday": []}}, {"first": "Jocelyn", "last": "Alfonso", "hall": "Oropeza Hall", "email": "JCAlfonso01@indianatech.net", "schedule": {"Monday": [["9:00 AM", "11:00 AM"]], "Tuesday": [], "Wednesday": [["10:00 AM", "12:00 PM"]], "Thursday": [["7:30 PM", "9:30 PM"]], "Friday": [["9:00 AM", "11:00 AM"]], "Saturday": [], "Sunday": []}}, {"first": "Josephine", "last": "Cehelnik", "hall": "Yergens-Rogers Hall", "email": "JCehelnik01@indianatech.net", "schedule": {"Monday": [["2:15 PM", "3:15 PM"]], "Tuesday": [["12:00 PM", "3:00 PM"]], "Wednesday": [["9:00 AM", "12:00 PM"]], "Thursday": [["2:15 PM", "3:15 PM"]], "Friday": [], "Saturday": [], "Sunday": []}}, {"first": "Kristian", "last": "Kold", "hall": "Yergens-Rogers Hall", "email": "KHKold01@indianatech.net", "schedule": {"Monday": [], "Tuesday": [["12:30 PM", "2:30 PM"]], "Wednesday": [], "Thursday": [["12:30 PM", "2:30 PM"]], "Friday": [], "Saturday": [], "Sunday": [["1:00 PM", "5:00 PM"]]}}, {"first": "Joe", "last": "Mitchell", "hall": "Summit Hall", "email": "JMitchell06@indianatech.net", "schedule": {"Monday": [["8:00 AM", "9:00 AM"]], "Tuesday": [["8:00 AM", "9:00 AM"]], "Wednesday": [["8:00 AM", "9:00 AM"]], "Thursday": [["8:00 AM", "9:00 AM"]], "Friday": [], "Saturday": [["10:00 AM", "11:00 AM"]], "Sunday": [["8:00 AM", "1:00 PM"]]}}, {"first": "Makena", "last": "Markle", "hall": "Summit Hall", "email": "MRMarkle02@indianatech.net", "schedule": {"Monday": [["7:15 PM", "8:45 PM"]], "Tuesday": [["9:25 AM", "10:55 AM"]], "Wednesday": [], "Thursday": [], "Friday": [["9:30 AM", "11:30 AM"]], "Saturday": [], "Sunday": [["7:30 PM", "10:30 PM"]]}}, {"first": "Arlette", "last": "Cuevas", "hall": "Summit Hall", "email": "ACuevas02@indianatech.net", "schedule": {"Monday": [["9:00 AM", "12:00 PM"]], "Tuesday": [["9:30 AM", "10:30 AM"]], "Wednesday": [], "Thursday": [["9:00 AM", "12:00 PM"]], "Friday": [["9:30 AM", "10:30 AM"]], "Saturday": [], "Sunday": []}}, {"first": "Rebecca", "last": "Waterman", "hall": "Troder Hall", "email": "RAWaterman01@indianatech.net", "schedule": {"Monday": [], "Tuesday": [["12:00 PM", "1:00 PM"]], "Wednesday": [["1:00 PM", "3:00 PM"]], "Thursday": [["1:00 PM", "4:00 PM"]], "Friday": [["12:00 PM", "3:00 PM"]], "Saturday": [["1:00 PM", "4:00 PM"]], "Sunday": [["1:00 PM", "4:00 PM"]]}}, {"first": "Gabriel", "last": "Marlow", "hall": "Troder Hall", "email": "GDMarlow01@indianatech.net", "schedule": {"Monday": [["8:00 PM", "10:00 PM"]], "Tuesday": [["8:00 PM", "10:00 PM"]], "Wednesday": [["8:00 PM", "10:00 PM"]], "Thursday": [], "Friday": [], "Saturday": [], "Sunday": [["12:00 PM", "3:00 PM"]]}}, {"first": "Sophia", "last": "Jermstad", "hall": "Troder Hall", "email": "SEJermstad01@indianatech.net", "schedule": {"Monday": [["2:00 PM", "4:00 PM"]], "Tuesday": [["3:00 PM", "4:00 PM"]], "Wednesday": [["7:00 PM", "8:30 PM"]], "Thursday": [], "Friday": [["3:00 PM", "4:30 PM"]], "Saturday": [], "Sunday": [["7:00 PM", "9:00 PM"]]}}, {"first": "Martin", "last": "Topp", "hall": "Troder Hall", "email": "MRTopp01@indianatech.net", "schedule": {"Monday": [], "Tuesday": [["5:00 PM", "7:00 PM"]], "Wednesday": [["6:00 PM", "12:00 AM"]], "Thursday": [], "Friday": [], "Saturday": [], "Sunday": []}}, {"first": "Michelle", "last": "Farrell", "hall": "Warrior Row A & B", "email": "MFarrell01@indianatech.net", "schedule": {"Monday": [["2:30 PM", "5:00 PM"]], "Tuesday": [["2:00 PM", "5:00 PM"]], "Wednesday": [["2:00 PM", "4:30 PM"]], "Thursday": [], "Friday": [], "Saturday": [], "Sunday": []}}, {"first": "Gael", "last": "Vargas", "hall": "Warrior Row A & B", "email": "GVargas01@indianatech.net", "schedule": {"Monday": [["2:00 PM", "6:00 PM"]], "Tuesday": [], "Wednesday": [["8:00 AM", "12:00 PM"]], "Thursday": [], "Friday": [], "Saturday": [], "Sunday": []}}, {"first": "Paige", "last": "Thamer", "hall": "Pierson Hall", "email": "", "schedule": {"Monday": [["4:00 PM", "5:00 PM"]], "Tuesday": [], "Wednesday": [["2:00 PM", "3:00 PM"]], "Thursday": [["8:30 PM", "9:30 PM"]], "Friday": [["6:00 PM", "7:00 PM"]], "Saturday": [], "Sunday": [["1:00 PM", "5:00 PM"]]}}, {"first": "Brayden", "last": "Kuppusami", "hall": "Pierson Hall", "email": "", "schedule": {"Monday": [["5:00 PM", "6:00 PM"]], "Tuesday": [["2:00 PM", "3:00 PM"]], "Wednesday": [], "Thursday": [["4:00 PM", "5:00 PM"]], "Friday": [["1:00 PM", "2:00 PM"]], "Saturday": [], "Sunday": [["1:00 PM", "5:00 PM"]]}}, {"first": "Micah", "last": "Carlson", "hall": "Pierson Hall", "email": "", "schedule": {"Monday": [], "Tuesday": [["2:00 PM", "5:00 PM"]], "Wednesday": [["2:00 PM", "5:00 PM"]], "Thursday": [], "Friday": [["6:00 PM", "8:00 PM"]], "Saturday": [], "Sunday": []}}, {"first": "Karla", "last": "Julian", "hall": "Pierson Hall", "email": "", "schedule": {"Monday": [["2:00 PM", "5:00 PM"]], "Tuesday": [], "Wednesday": [["8:00 PM", "10:00 PM"]], "Thursday": [["8:00 PM", "9:00 PM"]], "Friday": [], "Saturday": [["2:00 PM", "4:00 PM"]], "Sunday": []}}, {"first": "Imraan", "last": "Aung", "hall": "Pierson Hall", "email": "", "schedule": {"Monday": [["6:00 PM", "8:00 PM"]], "Tuesday": [], "Wednesday": [], "Thursday": [], "Friday": [], "Saturday": [["1:00 PM", "4:00 PM"]], "Sunday": [["1:00 PM", "4:00 PM"]]}}, {"first": "Gia", "last": "DeProsperis", "hall": "Pierson Hall", "email": "", "schedule": {"Monday": [], "Tuesday": [["2:00 PM", "4:00 PM"]], "Wednesday": [["4:00 PM", "7:00 PM"]], "Thursday": [["8:00 PM", "9:00 PM"]], "Friday": [], "Saturday": [], "Sunday": [["7:00 PM", "9:00 PM"]]}}, {"first": "Gabe", "last": "Finch", "hall": "Pierson Hall", "email": "", "schedule": {"Monday": [["8:00 PM", "11:00 PM"]], "Tuesday": [], "Wednesday": [["8:00 PM", "11:00 PM"]], "Thursday": [["8:00 PM", "10:00 PM"]], "Friday": [], "Saturday": [], "Sunday": []}}, {"first": "Makiah", "last": "Burnell", "hall": "Pierson Hall", "email": "", "schedule": {"Monday": [], "Tuesday": [], "Wednesday": [["9:00 AM", "12:00 PM"]], "Thursday": [["2:00 PM", "4:00 PM"]], "Friday": [], "Saturday": [], "Sunday": [["9:00 AM", "12:00 PM"]]}}, {"first": "Emma", "last": "Jones", "hall": "Kalbfleisch Hall", "email": "", "schedule": {"Monday": [], "Tuesday": [], "Wednesday": [], "Thursday": [], "Friday": [], "Saturday": [], "Sunday": []}}, {"first": "Carys", "last": "Wytinck", "hall": "Kalbfleisch Hall", "email": "", "schedule": {"Monday": [], "Tuesday": [], "Wednesday": [["6:00 PM", "10:00 PM"]], "Thursday": [], "Friday": [], "Saturday": [], "Sunday": [["6:00 PM", "10:00 PM"]]}}, {"first": "Colin", "last": "O'Farrow", "hall": "Kalbfleisch Hall", "email": "", "schedule": {"Monday": [], "Tuesday": [], "Wednesday": [["2:00 PM", "6:00 PM"]], "Thursday": [], "Friday": [], "Saturday": [], "Sunday": [["2:00 PM", "6:00 PM"]]}}];
+
+// ---------- Utils ----------
+const DAY_NAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function toMin(t){const m=t.trim().match(/^(\d{1,2}):(\d{2})\s*([AP]M)$/i); if(!m) return null; 
+  let h=parseInt(m[1],10), n=parseInt(m[2],10); const ap=m[3].toUpperCase(); if(h===12) h=0; if(ap==='PM') h+=12; return h*60+n;}
+function isActive(p, day, minutes){
+  const slots=(p.schedule?.[day])||[];
+  for(const [a,b] of slots){
+    const s=toMin(a), e=toMin(b);
+    if(s==null||e==null) continue;
+    if(e===0 && s>e){ if(minutes>=s && minutes<1440) return true; }  // crosses midnight to 12:00 AM
+    else if(minutes>=s && minutes<e) return true;
+  } return false;
+}
+function windows(p, day){ return (p.schedule?.[day])||[]; }
+function el(tag, attrs={}, kids=[]){
+  const e=document.createElement(tag);
+  Object.entries(attrs).forEach(([k,v])=>k==='class'?e.className=v:k==='html'?e.innerHTML=v:e.setAttribute(k,v));
+  [].concat(kids).forEach(c=>{ if(c==null) return; if(typeof c==='string') e.appendChild(document.createTextNode(c)); else e.appendChild(c); });
+  return e;
+}
+function renderRow(p, label, when){
+  return el('div',{class:'rowitem'},[
+    el('div',{},[el('div',{class:'name'},p.first+' '+p.last), el('div',{class:'email'},p.email||'')]),
+    el('div',{class:'hall'},p.hall),
+    el('div',{},[el('span',{class:'pill green'},label)]),
+    el('div',{},when||'')
+  ]);
+}
+function uniqueHalls(){ return Array.from(new Set(DATA.map(p=>p.hall))).sort(); }
+function populateHalls(){
+  const a=document.getElementById('hallNow'), b=document.getElementById('hallCheck');
+  [a,b].forEach(sel=>{ sel.innerHTML='<option value="">All halls</option>'; uniqueHalls().forEach(h=>{
+    const o=document.createElement('option'); o.value=h; o.textContent=h; sel.appendChild(o);
+  });});
+}
+
+// ---------- NOW ----------
+function refreshNow(){
+  const hall=document.getElementById('hallNow').value;
+  const s=(document.getElementById('searchNow').value||'').toLowerCase().trim();
+  const now=new Date(); const day=DAY_NAMES[now.getDay()]; const minutes=now.getHours()*60+now.getMinutes();
+  const list=DATA.filter(p=>isActive(p,day,minutes))
+                 .filter(p=>(!hall||p.hall===hall) && (!s || (p.first+' '+p.last).toLowerCase().includes(s) || (p.email||'').toLowerCase().includes(s)))
+                 .sort((x,y)=>(x.hall.localeCompare(y.hall))||x.last.localeCompare(y.last));
+  const out=document.getElementById('nowList'); out.innerHTML='';
+  if(list.length===0) out.appendChild(el('div',{class:'muted'},'No one is on right now.'));
+  list.forEach(p=>{
+    const slot=windows(p,day).find(w=>{const s=toMin(w[0]), e=toMin(w[1]); return (e===0&&s>e && minutes>=s && minutes<1440) || (minutes>=s && minutes<e); });
+    out.appendChild(renderRow(p,'On Now', `${day} ${slot?slot[0]+' – '+slot[1]:''}`));
+  });
+  document.getElementById('nowSummary').textContent=`Local time: ${now.toLocaleString()} • ${list.length} on-duty${hall?' in '+hall:''}.`;
+}
+
+// ---------- CHECK ----------
+function runCheck(){
+  const d=document.getElementById('datePick').value, t=document.getElementById('timePick').value;
+  if(!d||!t){ alert('Pick date and time.'); return; }
+  const dt=new Date(d+'T'+t); const day=DAY_NAMES[dt.getDay()], minutes=dt.getHours()*60+dt.getMinutes();
+  const hall=document.getElementById('hallCheck').value;
+  const s=(document.getElementById('searchCheck').value||'').toLowerCase().trim();
+  const list=DATA.filter(p=>isActive(p,day,minutes))
+                 .filter(p=>(!hall||p.hall===hall) && (!s || (p.first+' '+p.last).toLowerCase().includes(s) || (p.email||'').toLowerCase().includes(s)))
+                 .sort((x,y)=>(x.hall.localeCompare(y.hall))||x.last.localeCompare(y.last));
+  const out=document.getElementById('checkList'); out.innerHTML='';
+  if(list.length===0) out.appendChild(el('div',{class:'muted'},`No one scheduled (${day} ${t}).`));
+  list.forEach(p=>{
+    const slot=windows(p,day).find(w=>{const s=toMin(w[0]), e=toMin(w[1]); return (e===0&&s>e && minutes>=s && minutes<1440) || (minutes>=s && minutes<e); });
+    out.appendChild(renderRow(p,'Scheduled', `${day} ${slot?slot[0]+' – '+slot[1]:''}`));
+  });
+  document.getElementById('checkSummary').textContent=`Checking ${dt.toLocaleString()} • ${list.length} scheduled${hall?' in '+hall:''}.`;
+}
+
+// ---------- ROSTER ----------
+function roster(){
+  const container=document.getElementById('rosterList'); container.innerHTML='';
+  const data=DATA.slice().sort((a,b)=>(a.hall.localeCompare(b.hall)) || a.last.localeCompare(b.last));
+  const order=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  data.forEach(p=>{
+    const wrap=el('div',{class:'rowitem'});
+    const left=el('div',{},[el('div',{class:'name'},p.first+' '+p.last), el('div',{class:'hall'},p.hall), el('div',{class:'email'},p.email||'')]);
+    const right=el('div',{style:'grid-column: span 3'});
+    order.forEach(day=>{
+      const slots=(p.schedule?.[day])||[];
+      const line=slots.length? slots.map(s=>`${s[0]} – ${s[1]}`).join(', ') : 'N/A';
+      right.appendChild(el('div',{class:'muted'},`${day}: ${line}`));
+    });
+    wrap.appendChild(left); wrap.appendChild(right); container.appendChild(wrap);
+  });
+}
+
+// ---------- Tabs ----------
+function switchTab(name){
+  ['now','check','roster'].forEach(id=>{
+    document.getElementById('tab-'+id).style.display = (id===name)?'':'none';
+    document.querySelector(`.tab[data-tab="${id}"]`).classList.toggle('active', id===name);
+  });
+  if(name==='now') refreshNow();
+  if(name==='roster') roster();
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>switchTab(t.dataset.tab)));
+  populateHalls();
+  refreshNow();
+  roster();
+  const today=new Date(); document.getElementById('datePick').valueAsDate=new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  document.getElementById('refreshNow').addEventListener('click', refreshNow);
+  document.getElementById('runCheck').addEventListener('click', runCheck);
+  document.getElementById('hallNow').addEventListener('change', refreshNow);
+  document.getElementById('hallCheck').addEventListener('change', runCheck);
+  document.getElementById('searchNow').addEventListener('input', refreshNow);
+  document.getElementById('searchCheck').addEventListener('input', runCheck);
+});
+</script>
+</body>
+</html>
